@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#17365D" />
+  <title>CLINICAL DESK — Referencia Médica</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #17365D;
+      --blue: #2878B8;
+      --bg: #F4F6F8;
+      --ink: #263445;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --card: #FFFFFF;
+      --soft: #EEF5FC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      display: none;
+      width: 224px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 20px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav-list { padding: 12px 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      color: var(--ink); font-size: 13px; font-weight: 500;
+      padding: 9px 12px; border-radius: 8px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-btn:hover { background: #F1F5F9; }
+    .nav-btn.active { background: var(--soft); color: var(--navy); border-color: rgba(40,120,184,0.28); font-weight: 600; }
+    .sidebar-foot {
+      padding: 12px; border-top: 1px solid var(--border); background: #F8FAFC;
+      font-size: 11px; color: var(--muted);
+    }
+    .mobile-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .main { flex: 1; padding: 16px 16px 84px; width: 100%; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .bnav-btn {
+      border: none; background: transparent; padding: 10px 4px;
+      font-size: 11px; font-weight: 500; color: var(--muted); cursor: pointer;
+      position: relative;
+    }
+    .bnav-btn.active { color: var(--navy); font-weight: 600; }
+    .bnav-btn.active::before {
+      content: ""; position: absolute; top: 0; left: 18%; right: 18%; height: 2px;
+      background: var(--blue); border-radius: 0 0 2px 2px;
+    }
+    @media (min-width: 768px) {
+      .sidebar { display: flex; }
+      .mobile-header, .bottom-nav { display: none; }
+      .main { margin-left: 224px; padding: 24px 28px 40px; }
+    }
+    h1 { margin: 0; font-size: 21px; color: var(--navy); font-weight: 700; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .search-box { position: relative; margin: 16px 0; }
+    .search-input {
+      width: 100%; height: 50px; padding: 0 42px 0 16px;
+      border-radius: 10px; border: 1px solid #CBD5E1; background: var(--card);
+      font-size: 14px; color: var(--ink); outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(40,120,184,0.15); }
+    .clear-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: #F1F5F9; color: var(--ink); border-radius: 6px;
+      padding: 4px 8px; font-size: 12px; cursor: pointer;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .quick-card { cursor: pointer; text-align: left; }
+    .quick-card:hover { border-color: rgba(40,120,184,0.5); background: #FAFCFF; }
+    .q-title { font-size: 14px; font-weight: 600; color: var(--navy); }
+    .q-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .list-item {
+      padding: 11px 14px; border-bottom: 1px solid #F1F5F9;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; background: var(--card); width: 100%; border-left: none; border-right: none; border-top: none; text-align: left;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-item:hover { background: #F8FAFC; }
+    .pill {
+      display: inline-block; font-size: 10px; font-weight: 600;
+      padding: 2px 7px; border-radius: 5px; background: var(--soft); color: var(--navy);
+    }
+    .pill-warn { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    .pill-ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+    .alert {
+      border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.5;
+      border: 1px solid #FDE68A; background: #FFFBEB; color: #78350F;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .legend { font-size: 13px; font-weight: 600; color: var(--navy); padding: 0 4px; }
+    .radio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .radio-opt {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .radio-opt.selected { border-color: var(--blue); background: var(--soft); color: var(--navy); font-weight: 600; }
+    .btn-primary {
+      background: var(--navy); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary {
+      background: #fff; color: var(--navy); border: 1px solid #CBD5E1; border-radius: 8px;
+      padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">+</div>
+      <div>
+        <div class="brand-title">CLINICAL DESK</div>
+        <div class="brand-sub">Clinical reference</div>
+      </div>
+    </div>
+    <nav class="nav-list" id="desktop-nav"></nav>
+    <div class="sidebar-foot">
+      <strong style="color:var(--navy)">Información basada en tus PDFs</strong><br />
+      <span id="sidebar-status">Modo local / PWA</span>
+    </div>
+  </aside>
+
+  <div style="flex:1; display:flex; flex-direction:column;">
+    <header class="mobile-header">
+      <div style="display:flex;align-items:center;gap:8px" onclick="goTab('buscar')">
+        <div class="brand-icon" style="width:28px;height:28px;font-size:16px">+</div>
+        <div>
+          <div class="brand-title">CLINICAL DESK</div>
+          <div class="brand-sub">Menos interfaz. Más medicina.</div>
+        </div>
+      </div>
+      <button class="tab-btn" onclick="goTab('configuracion')">Config</button>
+    </header>
+
+    <main class="main">
+      <div class="container" id="app-root">Cargando CLINICAL DESK...</div>
+    </main>
+
+    <nav class="bottom-nav" id="mobile-nav"></nav>
+  </div>
+</div>
+
+<script>
+const NAV_ITEMS = [
+  { id: "buscar", label: "Buscar" },
+  { id: "urgencias", label: "Urgencias" },
+  { id: "calculadoras", label: "Calculadoras" },
+  { id: "biblioteca", label: "Biblioteca" },
+  { id: "configuracion", label: "Configuración" },
+];
+
+let DATA = { pathologies: [], pathology_details: {}, calculators: [], algorithms: [] };
+let state = {
+  tab: "buscar",
+  query: "",
+  selectedSlug: null,
+  selectedTabKey: null,
+  selectedCalcId: "qsofa",
+  calcValues: {},
+  recent: JSON.parse(localStorage.getItem("cd_html_recent") || "[]"),
+  apiUrl: localStorage.getItem("cd_html_api") || "",
+  remoteResults: null,
+  remoteError: null,
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function goTab(t) {
+  state.tab = t;
+  state.selectedSlug = null;
+  render();
+}
+
+function saveRecent(q) {
+  const c = q.trim();
+  if (c.length < 2) return;
+  state.recent = [c, ...state.recent.filter((x) => x !== c)].slice(0, 6);
+  localStorage.setItem("cd_html_recent", JSON.stringify(state.recent));
+}
+
+async function runSearch(q) {
+  state.query = q;
+  state.remoteResults = null;
+  state.remoteError = null;
+  const trimmed = q.trim();
+  if (trimmed.length >= 2) saveRecent(trimmed);
+  if (trimmed.length >= 2 && state.apiUrl) {
+    try {
+      const res = await fetch(`${state.apiUrl.replace(/\/$/, "")}/api/search?q=${encodeURIComponent(trimmed)}&limit=10`);
+      if (res.ok) state.remoteResults = await res.json();
+      else state.remoteError = `HTTP ${res.status} del servidor PDF`;
+    } catch {
+      state.remoteError = "Servidor PDF del PC no conectado en este momento (mostrando biblioteca integrada).";
+    }
+  }
+  render();
+}
+
+function maxScore(calc) {
+  return calc.fields.reduce((a, f) => a + (f.type === "boolean" ? (f.points ?? 1) : Math.max(...f.options.map((o) => o.points))), 0);
+}
+
+function evalCalc(calc) {
+  const vals = state.calcValues[calc.id] || {};
+  let answered = 0, score = 0;
+  const breakdown = [];
+  for (const f of calc.fields) {
+    const v = vals[f.key];
+    if (v === undefined || v === null) continue;
+    if (f.type === "boolean" && typeof v === "boolean") {
+      answered++;
+      const pts = v ? (f.points ?? 1) : 0;
+      score += pts;
+      breakdown.push({ label: f.label, sel: v ? "Sí" : "No", pts });
+    } else if (f.type === "select" && typeof v === "number") {
+      const opt = f.options.find((o) => o.points === v);
+      if (opt) { answered++; score += opt.points; breakdown.push({ label: f.label, sel: opt.label, pts: opt.points }); }
+    }
+  }
+  const complete = answered === calc.fields.length && calc.fields.length > 0;
+  const interp = complete ? calc.interpret.find((r) => score >= r.min && score <= r.max) : null;
+  return { complete, answered, total: calc.fields.length, score: complete ? score : null, max: maxScore(calc), breakdown, interp };
+}
+
+function renderNav() {
+  document.getElementById("desktop-nav").innerHTML = NAV_ITEMS.map((i) =>
+    `<button class="nav-btn ${state.tab === i.id && !state.selectedSlug ? "active" : ""}" onclick="goTab('${i.id}')">${i.label}</button>`
+  ).join("");
+  document.getElementById("mobile-nav").innerHTML = NAV_ITEMS.slice(0, 4).map((i) =>
+    `<button class="bnav-btn ${state.tab === i.id && !state.selectedSlug ? "active" : ""}" onclick="goTab('${i.id}')">${i.label}</button>`
+  ).join("");
+}
+
+function renderFicha(slug) {
+  const d = DATA.pathology_details[slug];
+  if (!d) return `<div class="card">Ficha no encontrada.</div>`;
+  const tabKeys = Object.keys(d.tabs).filter((k) => (d.tabs[k] || []).some((s) => s.found && s.items.length > 0));
+  const curTab = state.selectedTabKey && tabKeys.includes(state.selectedTabKey) ? state.selectedTabKey : tabKeys[0];
+  const labels = { diagnostico: "Diagnóstico", pronostico: "Pronóstico y gravedad", tratamiento: "Tratamiento" };
+  const secs = (d.tabs[curTab] || []).filter((s) => s.found && s.items.length > 0);
+  return `
+    <div class="stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <button class="tab-btn" onclick="state.selectedSlug=null;render()">← Volver</button>
+          <span class="pill">Ficha documental</span>
+        </div>
+        <h1>${esc(d.pathology.name)}</h1>
+        <p class="sub">${esc(d.summary)}</p>
+        <div class="muted" style="margin-top:6px">${d.pathology.source_count} fuentes · ${d.pathology.relevant_pages} páginas</div>
+        <div class="tabs">
+          ${tabKeys.map((k) => `<button class="tab-btn ${curTab===k?"active":""}" onclick="state.selectedTabKey='${k}';render()">${labels[k]||k}</button>`).join("")}
+        </div>
+      </div>
+      ${secs.map((s, idx) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <strong style="color:var(--navy);font-size:14px">${idx+1}. ${esc(s.section_title)}</strong>
+            <span class="pill">Sintetizado</span>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55">
+            ${s.items.map((it) => `<li>${esc(it)}</li>`).join("")}
+          </ul>
+          ${s.citation ? `<div class="muted" style="margin-top:8px;padding-top:8px;border-top:1px solid #F1F5F9">Fuente: ${esc(s.citation)}</div>` : ""}
+        </div>
+      `).join("")}
+    </div>`;
+}
+
+function renderBuscar() {
+  const q = state.query.trim().toLowerCase();
+  const patHits = q.length >= 2 ? DATA.pathologies.filter((p) => p.name.toLowerCase().includes(q)) : [];
+  const calcHits = q.length >= 2 ? DATA.calculators.filter((c) => c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)) : [];
+  const algHits = q.length >= 2 ? DATA.algorithms.filter((a) => a.title.toLowerCase().includes(q)) : [];
+  return `
+    <div class="stack">
+      <div>
+        <h1>¿Qué necesitas consultar?</h1>
+        <p class="sub">Busca patologías, algoritmos, escalas o conecta el servidor PDF de tu PC.</p>
+      </div>
+      <form class="search-box" onsubmit="event.preventDefault();runSearch(document.getElementById('q-in').value)">
+        <input id="q-in" class="search-input" type="text" value="${esc(state.query)}" placeholder="Buscar enfermedad, síntoma, fármaco o escala..." />
+        ${state.query ? `<button type="button" class="clear-btn" onclick="state.query='';state.remoteResults=null;render()">Limpiar</button>` : ""}
+      </form>
+      ${q.length < 2 ? `
+        <div class="grid-2">
+          <button class="card quick-card" onclick="goTab('urgencias')">
+            <div class="q-title">Urgencias</div>
+            <div class="q-sub">${DATA.algorithms.length} algoritmos · ${DATA.pathologies.length} fichas</div>
+          </button>
+          <button class="card quick-card" onclick="goTab('calculadoras')">
+            <div class="q-title">Calculadoras</div>
+            <div class="q-sub">${DATA.calculators.length} escalas clínicas</div>
+          </button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--navy)">Consultas recientes</div>
+          ${state.recent.length === 0 ? `<div style="padding:12px 14px" class="muted">Sin consultas recientes.</div>` :
+            state.recent.map((r) => `<button class="list-item" onclick="runSearch('${esc(r)}')"><span>${esc(r)}</span><span class="muted">→</span></button>`).join("")}
+        </div>
+        <div class="card" style="font-size:12px">
+          <strong style="color:var(--navy)">Información basada en tus PDFs</strong>
+          <span class="muted"> · ${DATA.pathologies.length} fichas · ${DATA.calculators.length} calculadoras · ${DATA.algorithms.length} algoritmos</span>
+        </div>
+      ` : `
+        ${state.remoteError ? `<div class="alert">${esc(state.remoteError)}</div>` : ""}
+        <div class="card" style="padding:0;overflow:hidden">
+          ${patHits.map((p) => `<button class="list-item" onclick="state.selectedSlug='${p.slug}';state.selectedTabKey=null;render()"><div><span class="pill">Patología</span> <strong style="color:var(--navy);font-size:13px">${esc(p.name)}</strong><div class="muted">${p.source_count} fuentes · ${p.relevant_pages} págs.</div></div><span>→</span></button>`).join("")}
+          ${algHits.map((a) => `<button class="list-item" onclick="goTab('urgencias')"><div><span class="pill pill-warn">Algoritmo</span> <strong style="color:var(--navy);font-size:13px">${esc(a.title)}</strong><div class="muted">${esc(a.source)}</div></div><span>→</span></button>`).join("")}
+          ${calcHits.map((c) => `<button class="list-item" onclick="state.selectedCalcId='${c.id}';goTab('calculadoras')"><div><span class="pill">Calculadora</span> <strong style="color:var(--navy);font-size:13px">${esc(c.name)}</strong><div class="muted">${esc(c.category)}</div></div><span>→</span></button>`).join("")}
+          ${(patHits.length + algHits.length + calcHits.length === 0 && !state.remoteResults?.found) ? `<div style="padding:14px" class="muted">Sin coincidencias locales para "${esc(state.query)}".</div>` : ""}
+        </div>
+        ${state.remoteResults?.found ? state.remoteResults.results.map((h) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <strong style="font-size:12px;color:var(--navy)">${esc(h.filename)} · pág. ${h.page_number}</strong>
+              <span class="pill">Extraído</span>
+            </div>
+            <div style="font-size:12px;line-height:1.5;white-space:pre-line">${esc(h.excerpt)}</div>
+            ${h.dose_route_warning ? `<div class="alert" style="margin-top:8px">Dosis sin vía explícita en este fragmento; verificar en el PDF original.</div>` : ""}
+          </div>
+        `).join("") : ""}
+      `}
+    </div>`;
+}
+
+function renderCalculadoras() {
+  const calc = DATA.calculators.find((c) => c.id === state.selectedCalcId) || DATA.calculators[0];
+  if (!calc) return `<div class="card">Cargando calculadoras...</div>`;
+  const ev = evalCalc(calc);
+  const vals = state.calcValues[calc.id] || {};
+  return `
+    <div class="stack">
+      <div class="tabs">
+        ${DATA.calculators.map((c) => `<button class="tab-btn ${c.id===calc.id?"active":""}" onclick="state.selectedCalcId='${c.id}';render()">${esc(c.name)}</button>`).join("")}
+      </div>
+      <div class="card stack">
+        <div>
+          <span class="pill">Escala clínica · ${esc(calc.category)}</span>
+          <h1 style="margin-top:6px">${esc(calc.name)}</h1>
+          <p class="sub">${esc(calc.description)}</p>
+          <div class="muted" style="margin-top:4px">Fuente: ${esc(calc.source)}</div>
+        </div>
+        ${calc.fields.map((f, idx) => {
+          const cur = vals[f.key];
+          const ok = cur !== undefined && cur !== null;
+          return `
+            <fieldset class="fieldset">
+              <legend class="legend">${idx+1}. ${esc(f.label)} ${!ok ? `<span class="muted">(No evaluado)</span>` : ""}</legend>
+              ${f.type === "boolean" ? `
+                <div class="radio-grid">
+                  <label class="radio-opt ${cur===true?"selected":""}" onclick="setCalc('${calc.id}','${f.key}',true)">
+                    <input type="radio" ${cur===true?"checked":""} /> Sí (+${f.points ?? 1} pts)
+                  </label>
+                  <label class="radio-opt ${cur===false?"selected":""}" onclick="setCalc('${calc.id}','${f.key}',false)">
+                    <input type="radio" ${cur===false?"checked":""} /> No (0 pts)
+                  </label>
+                </div>` : `
+                <div class="stack" style="gap:6px;margin-top:8px">
+                  ${f.options.map((o) => `
+                    <label class="radio-opt ${cur===o.points?"selected":""}" style="justify-content:space-between" onclick="setCalc('${calc.id}','${f.key}',${o.points})">
+                      <span><input type="radio" ${cur===o.points?"checked":""} /> ${esc(o.label)}</span>
+                      <span class="muted">${o.points} pts</span>
+                    </label>`).join("")}
+                </div>`}
+            </fieldset>`;
+        }).join("")}
+        <div class="card" style="background:var(--bg)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="muted">Resultado</div>
+              <div style="font-size:24px;font-weight:700;color:var(--navy)">${ev.complete ? ev.score : "—"} / ${ev.max}</div>
+            </div>
+            ${ev.complete ? `<span class="pill pill-ok">Evaluación completa</span>` : `<span class="muted">Faltan ${ev.total - ev.answered} de ${ev.total}</span>`}
+          </div>
+          ${ev.complete && ev.interp ? `
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+              <strong style="font-size:13px;color:var(--navy)">${esc(ev.interp.level)}</strong>
+              <p style="font-size:12px;margin:4px 0 0">${esc(ev.interp.text)}</p>
+            </div>` : `<div class="alert" style="margin-top:10px">Complete todas las variables para calcular el resultado.</div>`}
+        </div>
+        <button class="btn-secondary" onclick="state.calcValues['${calc.id}']={};render()">Limpiar evaluación</button>
+      </div>
+    </div>`;
+}
+
+function setCalc(cid, key, val) {
+  state.calcValues[cid] = { ...(state.calcValues[cid] || {}), [key]: val };
+  render();
+}
+
+function renderUrgencias() {
+  return `
+    <div class="stack">
+      <div><h1>Urgencias y Fichas Clínicas</h1><p class="sub">Algoritmos y fichas respaldados por la biblioteca documental.</p></div>
+      ${DATA.algorithms.map((a) => `
+        <div class="card stack">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong style="color:var(--navy);font-size:14px">${esc(a.title)}</strong><span class="pill">Sintetizado</span></div>
+          ${a.steps.map((s) => `<div style="font-size:12px"><strong>${s.step}. ${esc(s.title)}:</strong> ${esc(s.detail)}</div>`).join("")}
+          <div class="muted">Fuente: ${esc(a.source)}</div>
+        </div>`).join("")}
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--navy)">Fichas clínicas (${DATA.pathologies.length})</div>
+        ${DATA.pathologies.map((p) => `<button class="list-item" onclick="state.selectedSlug='${p.slug}';state.selectedTabKey=null;render()"><div><strong style="color:var(--navy);font-size:13px">${esc(p.name)}</strong><div class="muted">${p.source_count} fuentes · ${p.relevant_pages} págs.</div></div><span>→</span></button>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderConfig() {
+  return `
+    <div class="stack">
+      <div><h1>Configuración y Servidor PDF</h1><p class="sub">Opcional: conecta tu PC en la misma red Wi-Fi para búsqueda completa en los 362 PDFs.</p></div>
+      <div class="card stack">
+        <label style="font-size:12px;font-weight:600;color:var(--navy)">URL del Backend FastAPI del PC (opcional)</label>
+        <input id="api-in" class="search-input" style="height:40px" value="${esc(state.apiUrl)}" placeholder="Ej: http://192.168.0.6:8000" />
+        <button class="btn-primary" onclick="state.apiUrl=document.getElementById('api-in').value.trim();localStorage.setItem('cd_html_api',state.apiUrl);render()">Guardar conexión</button>
+      </div>
+      <div class="alert">Herramienta de consulta documental y apoyo al médico. No sustituye el juicio clínico ni constituye prescripción autónoma.</div>
+    </div>`;
+}
+
+function render() {
+  renderNav();
+  const root = document.getElementById("app-root");
+  if (state.selectedSlug) root.innerHTML = renderFicha(state.selectedSlug);
+  else if (state.tab === "buscar") root.innerHTML = renderBuscar();
+  else if (state.tab === "urgencias") root.innerHTML = renderUrgencias();
+  else if (state.tab === "calculadoras") root.innerHTML = renderCalculadoras();
+  else if (state.tab === "biblioteca") root.innerHTML = renderUrgencias();
+  else root.innerHTML = renderConfig();
+}
+
+fetch("./clinical-data.json")
+  .then((r) => r.json())
+  .then((json) => { DATA = json; if (DATA.calculators[0]) state.selectedCalcId = DATA.calculators[0].id; render(); });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
